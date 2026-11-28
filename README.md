@@ -27,10 +27,10 @@
 
 | Category | Technologies & Tools |
 | :--- | :--- |
-| **Languages** | `TypeScript` `JavaScript` `C` `VHDL` |
-| **Backend & Runtime** | `Node.js` `MongoDB Atlas` `esbuild` `discord.js` |
+| **Languages** | `TypeScript` `JavaScript` `CSS/HTML` `C` `C++` `VHDL` |
+| **Backend & Runtime** | `Node.js` `MongoDB Atlas` `esbuild` `discord.js` `bdfd.js` |
 | **Engineering & CAD** | `Xilinx Vivado` `Multisim` `3D Printing` |
-| **Workflow & Modding** | `Git` `Linux` `Fabric` `Modrinth` |
+| **Workflow & Modding** | `Git` `Linux` `Fabric` `Lua` |
 
 </div>
 
@@ -43,7 +43,7 @@
 | Project | Stack | Description |
 | :--- | :--- | :--- |
 | **[WynNamic](https://github.com/Batmanos1/wynnamic)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic! |
-| **[BeeBot!](https://github.com/Batmanos1/beebot)** | `TypeScript` `discord.js` `MongoDB` | BeeBot! |
+| **[BeeBot!](https://github.com/Batmanos1/beebot)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot code |
 
 </div>
 

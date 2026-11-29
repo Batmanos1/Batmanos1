@@ -2,7 +2,7 @@ name: Update Modrinth Stats
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -11,98 +11,173 @@ permissions:
 jobs:
   update-readme:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Install matplotlib
-        run: pip install matplotlib
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Fetch Modrinth Stats, Generate Graph & Badges
+      - name: Install dependencies
+        run: python -m pip install matplotlib requests
+
+      - name: Fetch Modrinth stats and update README assets
+        env:
+          MODRINTH_PROJECTS: wynnamic
         run: |
-          python3 -c '
-          import csv, datetime, json, os, urllib.request
-          import matplotlib.pyplot as plt
+          python <<'PY'
+          import csv
+          import datetime
+          import os
+          import sys
           import matplotlib.dates as mdates
+          import matplotlib.pyplot as plt
+          import requests
 
-          api_url = "https://modrinth.com"
+          project_ids = [item.strip() for item in os.environ["MODRINTH_PROJECTS"].split(",") if item.strip()]
           headers = {
-              "User-Agent": "Batmanos1/Batmanos1 (https://github.com)",
-              "Accept": "application/json"
+              "Accept": "application/json",
+              "User-Agent": "Batmanos1/Batmanos1 (https://github.com/Batmanos1)",
           }
 
-          req = urllib.request.Request(api_url, headers=headers)
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              projects = json.loads(resp.read().decode("utf-8"))
+          if not project_ids:
+              raise RuntimeError("MODRINTH_PROJECTS must contain at least one project slug or ID")
 
-          downloads = sum(p.get("downloads", 0) for p in projects if isinstance(p, dict))
-          followers = sum(p.get("followers", 0) for p in projects if isinstance(p, dict))
+          total_downloads = 0
+          total_followers = 0
+          successful_projects = 0
 
-          # 1. Generate pixel-exact local SVG badges matching #2b3137 flat-square style
+          for project_id in project_ids:
+              url = f"https://api.modrinth.com/v2/project/{project_id}"
+              try:
+                  response = requests.get(url, headers=headers, timeout=30)
+                  response.raise_for_status()
+
+                  if not response.text.strip():
+                      print(f"Skipping {project_id}: empty response", file=sys.stderr)
+                      continue
+
+                  try:
+                      project = response.json()
+                  except requests.exceptions.JSONDecodeError as exc:
+                      print(
+                          f"Skipping {project_id}: invalid JSON "
+                          f"(status {response.status_code}, content type {response.headers.get('Content-Type')}): "
+                          f"{response.text[:200]}",
+                          file=sys.stderr,
+                      )
+                      continue
+
+                  if not isinstance(project, dict):
+                      print(f"Skipping {project_id}: unexpected API response", file=sys.stderr)
+                      continue
+
+                  total_downloads += int(project.get("downloads") or 0)
+                  total_followers += int(project.get("followers") or 0)
+                  successful_projects += 1
+                  print(f"Loaded {project_id}: {project.get('downloads', 0)} downloads, {project.get('followers', 0)} followers")
+
+              except requests.RequestException as exc:
+                  print(f"Skipping {project_id}: {exc}", file=sys.stderr)
+
+          if successful_projects == 0:
+              raise RuntimeError("Could not retrieve any valid project data from the Modrinth API")
+
           def make_badge(filename, label, value):
-              lw = len(label) * 6.8 + 14
-              vw = len(str(value)) * 7.2 + 14
-              tw = lw + vw
-              svg = f"""<svg xmlns="http://w3.org" width="{tw:.0f}" height="20">
-                <rect width="{lw:.0f}" height="20" fill="#555"/>
-                <rect x="{lw:.0f}" width="{vw:.0f}" height="20" fill="#2b3137"/>
+              label_width = len(label) * 6.8 + 14
+              value_width = len(str(value)) * 7.2 + 14
+              total_width = label_width + value_width
+
+              svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{total_width:.0f}" height="20" role="img" aria-label="{label}: {value}">
+                <title>{label}: {value}</title>
+                <rect width="{label_width:.0f}" height="20" fill="#555"/>
+                <rect x="{label_width:.0f}" width="{value_width:.0f}" height="20" fill="#2b3137"/>
                 <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
-                  <text x="{lw/2:.1f}" y="14">{label}</text>
-                  <text x="{lw + vw/2:.1f}" y="14" font-weight="bold">{value}</text>
+                  <text x="{label_width / 2:.1f}" y="14">{label}</text>
+                  <text x="{label_width + value_width / 2:.1f}" y="14" font-weight="bold">{value}</text>
                 </g>
               </svg>"""
-              with open(filename, "w", encoding="utf-8") as f:
-                  f.write(svg)
+              with open(filename, "w", encoding="utf-8") as file:
+                  file.write(svg)
 
-          make_badge("badge-downloads.svg", "Downloads", downloads)
-          make_badge("badge-followers.svg", "Followers", followers)
+          make_badge("badge-downloads.svg", "Downloads", total_downloads)
+          make_badge("badge-followers.svg", "Followers", total_followers)
 
-          # 2. Append snapshot to modrinth-stats.csv
-          now_dt = datetime.datetime.now(datetime.timezone.utc)
-          now_str = now_dt.strftime("%Y-%m-%d %H:%M")
+          now = datetime.datetime.now(datetime.timezone.utc)
+          now_string = now.strftime("%Y-%m-%d %H:%M")
           csv_file = "modrinth-stats.csv"
-          file_exists = os.path.isfile(csv_file)
+          csv_exists = os.path.isfile(csv_file)
 
-          with open(csv_file, "a", newline="", encoding="utf-8") as f:
-              writer = csv.writer(f)
-              if not file_exists:
+          with open(csv_file, "a", newline="", encoding="utf-8") as file:
+              writer = csv.writer(file)
+              if not csv_exists:
                   writer.writerow(["timestamp", "downloads", "followers"])
-              writer.writerow([now_str, downloads, followers])
+              writer.writerow([now_string, total_downloads, total_followers])
 
-          # 3. Plot dark-mode chart with clean date range
-          dates, dl_hist = [], []
-          with open(csv_file, "r", encoding="utf-8") as f:
-              for row in csv.DictReader(f):
-                  dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
-                  dl_hist.append(int(row["downloads"]))
+          dates = []
+          download_history = []
+          follower_history = []
 
-          fig, ax1 = plt.subplots(figsize=(8, 3), dpi=150)
+          with open(csv_file, "r", encoding="utf-8") as file:
+              for row in csv.DictReader(file):
+                  try:
+                      dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
+                      download_history.append(int(row["downloads"]))
+                      follower_history.append(int(row["followers"]))
+                  except (KeyError, ValueError):
+                      continue
+
+          if not dates:
+              raise RuntimeError("The statistics CSV contains no valid rows")
+
+          fig, (downloads_axis, followers_axis) = plt.subplots(
+              2,
+              1,
+              figsize=(8, 5),
+              dpi=150,
+              sharex=True,
+          )
           fig.patch.set_facecolor("#0d1117")
-          ax1.set_facecolor("#0d1117")
 
-          ax1.plot(dates, dl_hist, color="#1bd96a", marker="o", linewidth=2)
-          ax1.fill_between(dates, dl_hist, color="#1bd96a", alpha=0.12)
-          ax1.set_ylabel("Downloads", color="#1bd96a", fontsize=10, fontweight="bold")
-          ax1.tick_params(axis="y", labelcolor="#1bd96a")
-          ax1.tick_params(axis="x", colors="#8b949e")
+          for axis in (downloads_axis, followers_axis):
+              axis.set_facecolor("#0d1117")
+              axis.tick_params(axis="both", colors="#8b949e")
+              axis.grid(color="#21262d", linestyle="--", linewidth=0.6)
+              for spine in ("top", "right", "left", "bottom"):
+                  axis.spines[spine].set_color("#30363d")
+
+          downloads_axis.plot(dates, download_history, color="#1bd96a", marker="o", linewidth=2)
+          downloads_axis.fill_between(dates, download_history, color="#1bd96a", alpha=0.12)
+          downloads_axis.set_ylabel("Downloads", color="#1bd96a", fontsize=10, fontweight="bold")
+
+          followers_axis.plot(dates, follower_history, color="#58a6ff", marker="o", linewidth=2)
+          followers_axis.fill_between(dates, follower_history, color="#58a6ff", alpha=0.12)
+          followers_axis.set_ylabel("Followers", color="#58a6ff", fontsize=10, fontweight="bold")
 
           if len(dates) == 1:
-              ax1.set_xlim(dates[0] - datetime.timedelta(days=3), dates[0] + datetime.timedelta(days=3))
-          ax1.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=6))
-          ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
-          ax1.grid(color="#21262d", linestyle="--", linewidth=0.6)
+              padding = datetime.timedelta(days=3)
+              downloads_axis.set_xlim(dates[0] - padding, dates[0] + padding)
+          else:
+              downloads_axis.set_xlim(dates[0], dates[-1])
 
-          for spine in ["top", "right", "left", "bottom"]:
-              ax1.spines[spine].set_color("#30363d")
+          downloads_axis.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=6))
+          downloads_axis.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+          downloads_axis.set_title("WynNamic — Modrinth Stats Over Time", color="#c9d1d9", fontsize=11, pad=10)
 
-          plt.title("WynNamic — Modrinth Downloads Over Time", color="#c9d1d9", fontsize=11, pad=10)
           plt.tight_layout()
-          plt.savefig("modrinth-graph.png", facecolor=fig.get_facecolor())
-          '
+          plt.savefig("modrinth-graph.png", dpi=150, facecolor=fig.get_facecolor(), bbox_inches="tight")
+          plt.close(fig)
+          PY
 
-      - name: Commit updated stats, badges & graph
+      - name: Commit and push README assets
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@://github.com"
-          git add badge-downloads.svg badge-followers.svg modrinth-stats.csv modrinth-graph.png
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md badge-downloads.svg badge-followers.svg modrinth-stats.csv modrinth-graph.png
           git diff --staged --quiet || git commit -m "chore: update Modrinth stats and graph"
           git push

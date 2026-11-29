@@ -42,7 +42,7 @@
 
 | Project | Stack | Description & Stats |
 | :--- | :--- | :--- |
-| **[WynNamic](https://github.com)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><!-- MODRINTH-STATS:START --><a href="https://modrinth.com"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects&amp;query=$sum(downloads)&amp;label=downloads&amp;color=2b3137&amp;style=flat-square" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects&amp;query=$sum(followers)&amp;label=followers&amp;color=2b3137&amp;style=flat-square" alt="Modrinth Followers" /></a><!-- MODRINTH-STATS:END --> |
+| **[WynNamic](https://github.com)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><!-- MODRINTH-STATS:START --><a href="https://modrinth.com"><img src="https://shields.io142-2b3137?style=flat-square" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com"><img src="https://shields.io3-2b3137?style=flat-square" alt="Modrinth Followers" /></a><!-- MODRINTH-STATS:END --> |
 | **[BeeBot!](https://github.com)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot code |
 
 </div>

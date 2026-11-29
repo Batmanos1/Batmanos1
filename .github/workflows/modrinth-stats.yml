@@ -17,16 +17,16 @@ jobs:
       - name: Install matplotlib
         run: pip install matplotlib
 
-      - name: Fetch Modrinth Stats, Generate Graph & Update README
+      - name: Fetch Modrinth Stats, Generate Graph & Badges
         run: |
           python3 -c '
-          import csv, datetime, json, os, re, urllib.request
+          import csv, datetime, json, os, urllib.request
           import matplotlib.pyplot as plt
           import matplotlib.dates as mdates
 
-          api_url = "https://api.modrinth.com/v2/user/Batmanos1/projects"
+          api_url = "https://modrinth.com"
           headers = {
-              "User-Agent": "Batmanos1/Batmanos1 (https://github.com/Batmanos1)",
+              "User-Agent": "Batmanos1/Batmanos1 (https://github.com)",
               "Accept": "application/json"
           }
 
@@ -37,8 +37,28 @@ jobs:
           downloads = sum(p.get("downloads", 0) for p in projects if isinstance(p, dict))
           followers = sum(p.get("followers", 0) for p in projects if isinstance(p, dict))
 
-          # 1. Append today'\''s snapshot to stats.csv
-          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+          # 1. Generate pixel-exact local SVG badges matching #2b3137 flat-square style
+          def make_badge(filename, label, value):
+              lw = len(label) * 6.8 + 14
+              vw = len(str(value)) * 7.2 + 14
+              tw = lw + vw
+              svg = f"""<svg xmlns="http://w3.org" width="{tw:.0f}" height="20">
+                <rect width="{lw:.0f}" height="20" fill="#555"/>
+                <rect x="{lw:.0f}" width="{vw:.0f}" height="20" fill="#2b3137"/>
+                <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+                  <text x="{lw/2:.1f}" y="14">{label}</text>
+                  <text x="{lw + vw/2:.1f}" y="14" font-weight="bold">{value}</text>
+                </g>
+              </svg>"""
+              with open(filename, "w", encoding="utf-8") as f:
+                  f.write(svg)
+
+          make_badge("badge-downloads.svg", "Downloads", downloads)
+          make_badge("badge-followers.svg", "Followers", followers)
+
+          # 2. Append snapshot to modrinth-stats.csv
+          now_dt = datetime.datetime.now(datetime.timezone.utc)
+          now_str = now_dt.strftime("%Y-%m-%d %H:%M")
           csv_file = "modrinth-stats.csv"
           file_exists = os.path.isfile(csv_file)
 
@@ -46,25 +66,28 @@ jobs:
               writer = csv.writer(f)
               if not file_exists:
                   writer.writerow(["timestamp", "downloads", "followers"])
-              writer.writerow([now, downloads, followers])
+              writer.writerow([now_str, downloads, followers])
 
-          # 2. Read history and plot dark-mode chart matching GitHub dark theme
-          dates, dl_hist, fl_hist = [], [], []
+          # 3. Plot dark-mode chart with clean date range
+          dates, dl_hist = [], []
           with open(csv_file, "r", encoding="utf-8") as f:
               for row in csv.DictReader(f):
                   dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
                   dl_hist.append(int(row["downloads"]))
-                  fl_hist.append(int(row["followers"]))
 
           fig, ax1 = plt.subplots(figsize=(8, 3), dpi=150)
           fig.patch.set_facecolor("#0d1117")
           ax1.set_facecolor("#0d1117")
 
-          ax1.plot(dates, dl_hist, color="#1bd96a", marker="o", linewidth=2, label="Downloads")
+          ax1.plot(dates, dl_hist, color="#1bd96a", marker="o", linewidth=2)
           ax1.fill_between(dates, dl_hist, color="#1bd96a", alpha=0.12)
           ax1.set_ylabel("Downloads", color="#1bd96a", fontsize=10, fontweight="bold")
           ax1.tick_params(axis="y", labelcolor="#1bd96a")
-          ax1.tick_params(axis="x", colors="#8b949e", rotation=20)
+          ax1.tick_params(axis="x", colors="#8b949e")
+
+          if len(dates) == 1:
+              ax1.set_xlim(dates[0] - datetime.timedelta(days=3), dates[0] + datetime.timedelta(days=3))
+          ax1.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=6))
           ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
           ax1.grid(color="#21262d", linestyle="--", linewidth=0.6)
 
@@ -74,33 +97,12 @@ jobs:
           plt.title("WynNamic — Modrinth Downloads Over Time", color="#c9d1d9", fontsize=11, pad=10)
           plt.tight_layout()
           plt.savefig("modrinth-graph.png", facecolor=fig.get_facecolor())
-
-          # 3. Update static badges in README.md
-          badges = (
-              f"<a href=\"https://modrinth.com\">"
-              f"<img src=\"https://shields.io{downloads}-2b3137?style=flat-square\" alt=\"Modrinth Downloads\" /></a> "
-              f"<a href=\"https://modrinth.com\">"
-              f"<img src=\"https://shields.io{followers}-2b3137?style=flat-square\" alt=\"Modrinth Followers\" /></a>"
-          )
-
-          with open("README.md", "r", encoding="utf-8") as f:
-              content = f.read()
-
-          updated = re.sub(
-              r"<!-- MODRINTH-STATS:START -->.*?<!-- MODRINTH-STATS:END -->",
-              f"<!-- MODRINTH-STATS:START -->{badges}<!-- MODRINTH-STATS:END -->",
-              content,
-              flags=re.DOTALL
-          )
-
-          with open("README.md", "w", encoding="utf-8") as f:
-              f.write(updated)
           '
 
-      - name: Commit updated stats & graph
+      - name: Commit updated stats, badges & graph
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md modrinth-stats.csv modrinth-graph.png
+          git config user.email "github-actions[bot]@://github.com"
+          git add badge-downloads.svg badge-followers.svg modrinth-stats.csv modrinth-graph.png
           git diff --staged --quiet || git commit -m "chore: update Modrinth stats and graph"
           git push

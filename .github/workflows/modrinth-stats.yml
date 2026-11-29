@@ -39,6 +39,8 @@ jobs:
           import matplotlib.pyplot as plt
           import requests
 
+          os.makedirs("assets", exist_ok=True)
+
           project_ids = [item.strip() for item in os.environ["MODRINTH_PROJECTS"].split(",") if item.strip()]
           headers = {
               "Accept": "application/json",
@@ -105,12 +107,12 @@ jobs:
               with open(filename, "w", encoding="utf-8") as file:
                   file.write(svg)
 
-          make_badge("badge-downloads.svg", "Downloads", total_downloads)
-          make_badge("badge-followers.svg", "Followers", total_followers)
+          make_badge("assets/badge-downloads.svg", "Downloads", total_downloads)
+          make_badge("assets/badge-followers.svg", "Followers", total_followers)
 
           now = datetime.datetime.now(datetime.timezone.utc)
           now_string = now.strftime("%Y-%m-%d %H:%M")
-          csv_file = "modrinth-stats.csv"
+          csv_file = "assets/modrinth-stats.csv"
           csv_exists = os.path.isfile(csv_file)
 
           with open(csv_file, "a", newline="", encoding="utf-8") as file:
@@ -170,7 +172,7 @@ jobs:
           downloads_axis.set_title("WynNamic — Modrinth Stats Over Time", color="#c9d1d9", fontsize=11, pad=10)
 
           plt.tight_layout()
-          plt.savefig("modrinth-graph.png", dpi=150, facecolor=fig.get_facecolor(), bbox_inches="tight")
+          plt.savefig("assets/modrinth-graph.png", dpi=150, facecolor=fig.get_facecolor(), bbox_inches="tight")
           plt.close(fig)
           PY
 
@@ -178,6 +180,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md badge-downloads.svg badge-followers.svg modrinth-stats.csv modrinth-graph.png
+          git add README.md assets/
           git diff --staged --quiet || git commit -m "chore: update Modrinth stats and graph"
           git push

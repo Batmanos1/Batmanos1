@@ -40,10 +40,10 @@
 
 <div align="center">
 
-| Project | Stack | Description |
+| Project | Stack | Description & Stats |
 | :--- | :--- | :--- |
-| **[WynNamic](https://github.com/Batmanos1/wynnamic)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic! |
-| **[BeeBot!](https://github.com/Batmanos1/beebot)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot code |
+| **[WynNamic](https://github.com)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><!-- MODRINTH-STATS:START --><a href="https://modrinth.com"><img src="https://shields.io" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com"><img src="https://shields.io" alt="Modrinth Followers" /></a><!-- MODRINTH-STATS:END --> |
+| **[BeeBot!](https://github.com)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot code |
 
 </div>
 

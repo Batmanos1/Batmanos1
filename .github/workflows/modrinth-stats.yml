@@ -14,125 +14,93 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch Modrinth Stats & Update README
+      - name: Install matplotlib
+        run: pip install matplotlib
+
+      - name: Fetch Modrinth Stats, Generate Graph & Update README
         run: |
           python3 -c '
-          import json
-          import re
-          import urllib.error
-          import urllib.request
+          import csv, datetime, json, os, re, urllib.request
+          import matplotlib.pyplot as plt
+          import matplotlib.dates as mdates
 
           api_url = "https://api.modrinth.com/v2/user/Batmanos1/projects"
-
           headers = {
               "User-Agent": "Batmanos1/Batmanos1 (https://github.com/Batmanos1)",
               "Accept": "application/json"
           }
 
-          request = urllib.request.Request(api_url, headers=headers)
+          req = urllib.request.Request(api_url, headers=headers)
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              projects = json.loads(resp.read().decode("utf-8"))
 
-          try:
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  if response.status != 200:
-                      raise RuntimeError(
-                          f"Modrinth API returned HTTP {response.status}"
-                      )
+          downloads = sum(p.get("downloads", 0) for p in projects if isinstance(p, dict))
+          followers = sum(p.get("followers", 0) for p in projects if isinstance(p, dict))
 
-                  body = response.read().decode("utf-8")
-                  projects = json.loads(body)
+          # 1. Append today'\''s snapshot to stats.csv
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+          csv_file = "modrinth-stats.csv"
+          file_exists = os.path.isfile(csv_file)
 
-          except urllib.error.HTTPError as error:
-              raise RuntimeError(
-                  f"Modrinth API request failed with HTTP "
-                  f"{error.code}: {error.reason}"
-              ) from error
+          with open(csv_file, "a", newline="", encoding="utf-8") as f:
+              writer = csv.writer(f)
+              if not file_exists:
+                  writer.writerow(["timestamp", "downloads", "followers"])
+              writer.writerow([now, downloads, followers])
 
-          except urllib.error.URLError as error:
-              raise RuntimeError(
-                  f"Could not reach Modrinth API: {error.reason}"
-              ) from error
+          # 2. Read history and plot dark-mode chart matching GitHub dark theme
+          dates, dl_hist, fl_hist = [], [], []
+          with open(csv_file, "r", encoding="utf-8") as f:
+              for row in csv.DictReader(f):
+                  dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
+                  dl_hist.append(int(row["downloads"]))
+                  fl_hist.append(int(row["followers"]))
 
-          except json.JSONDecodeError as error:
-              raise RuntimeError(
-                  "Modrinth API returned invalid JSON"
-              ) from error
+          fig, ax1 = plt.subplots(figsize=(8, 3), dpi=150)
+          fig.patch.set_facecolor("#0d1117")
+          ax1.set_facecolor("#0d1117")
 
-          if not isinstance(projects, list):
-              raise RuntimeError(
-                  "Modrinth API response was not a project list"
-              )
+          ax1.plot(dates, dl_hist, color="#1bd96a", marker="o", linewidth=2, label="Downloads")
+          ax1.fill_between(dates, dl_hist, color="#1bd96a", alpha=0.12)
+          ax1.set_ylabel("Downloads", color="#1bd96a", fontsize=10, fontweight="bold")
+          ax1.tick_params(axis="y", labelcolor="#1bd96a")
+          ax1.tick_params(axis="x", colors="#8b949e", rotation=20)
+          ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+          ax1.grid(color="#21262d", linestyle="--", linewidth=0.6)
 
-          downloads = sum(
-              project.get("downloads", 0)
-              for project in projects
-              if isinstance(project, dict)
-          )
+          for spine in ["top", "right", "left", "bottom"]:
+              ax1.spines[spine].set_color("#30363d")
 
-          followers = sum(
-              project.get("followers", 0)
-              for project in projects
-              if isinstance(project, dict)
-          )
+          plt.title("WynNamic — Modrinth Downloads Over Time", color="#c9d1d9", fontsize=11, pad=10)
+          plt.tight_layout()
+          plt.savefig("modrinth-graph.png", facecolor=fig.get_facecolor())
 
+          # 3. Update static badges in README.md
           badges = (
-              "<a href=\"https://modrinth.com\">"
-              "<img src=\"https://img.shields.io/badge/dynamic/json"
-              "?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects"
-              "&amp;query=$sum(downloads)"
-              "&amp;label=downloads"
-              "&amp;color=2b3137"
-              "&amp;style=flat-square\" "
-              "alt=\"Modrinth Downloads\" /></a> "
-              "<a href=\"https://modrinth.com\">"
-              "<img src=\"https://img.shields.io/badge/dynamic/json"
-              "?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects"
-              "&amp;query=$sum(followers)"
-              "&amp;label=followers"
-              "&amp;color=2b3137"
-              "&amp;style=flat-square\" "
-              "alt=\"Modrinth Followers\" /></a>"
+              f"<a href=\"https://modrinth.com\">"
+              f"<img src=\"https://shields.io{downloads}-2b3137?style=flat-square\" alt=\"Modrinth Downloads\" /></a> "
+              f"<a href=\"https://modrinth.com\">"
+              f"<img src=\"https://shields.io{followers}-2b3137?style=flat-square\" alt=\"Modrinth Followers\" /></a>"
           )
 
-          with open("README.md", "r", encoding="utf-8") as file:
-              content = file.read()
-
-          pattern = (
-              r"<!-- MODRINTH-STATS:START -->"
-              r".*?"
-              r"<!-- MODRINTH-STATS:END -->"
-          )
-
-          replacement = (
-              "<!-- MODRINTH-STATS:START -->"
-              + badges
-              + "<!-- MODRINTH-STATS:END -->"
-          )
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
 
           updated = re.sub(
-              pattern,
-              replacement,
+              r"<!-- MODRINTH-STATS:START -->.*?<!-- MODRINTH-STATS:END -->",
+              f"<!-- MODRINTH-STATS:START -->{badges}<!-- MODRINTH-STATS:END -->",
               content,
               flags=re.DOTALL
           )
 
-          if updated == content:
-              raise RuntimeError(
-                  "README Modrinth markers were not found"
-              )
-
-          with open("README.md", "w", encoding="utf-8") as file:
-              file.write(updated)
-
-          print(
-              f"Updated Modrinth stats: "
-              f"{downloads} downloads, {followers} followers"
-          )
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(updated)
           '
 
-      - name: Commit updated README
+      - name: Commit updated stats & graph
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --staged --quiet || git commit -m "chore: update Modrinth stats"
+          git add README.md modrinth-stats.csv modrinth-graph.png
+          git diff --staged --quiet || git commit -m "chore: update Modrinth stats and graph"
           git push

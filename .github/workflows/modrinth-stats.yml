@@ -17,45 +17,122 @@ jobs:
       - name: Fetch Modrinth Stats & Update README
         run: |
           python3 -c '
-          import urllib.request, json, re
+          import json
+          import re
+          import urllib.error
+          import urllib.request
 
-          url = "https://modrinth.com"
+          api_url = "https://api.modrinth.com/v2/user/Batmanos1/projects"
+
           headers = {
-              "User-Agent": "Batmanos1/Batmanos1 (https://github.com)",
+              "User-Agent": "Batmanos1/Batmanos1 (https://github.com/Batmanos1)",
               "Accept": "application/json"
           }
-          req = urllib.request.Request(url, headers=headers)
-          with urllib.request.urlopen(req) as resp:
-              projects = json.loads(resp.read().decode("utf-8"))
 
-          downloads = sum(p.get("downloads", 0) for p in projects)
-          followers = sum(p.get("followers", 0) for p in projects)
+          request = urllib.request.Request(api_url, headers=headers)
 
-          badges = (
-              f"<a href=\"https://modrinth.com\">"
-              f"<img src=\"https://shields.io{downloads}-2b3137?style=flat-square\" alt=\"Modrinth Downloads\" /></a> "
-              f"<a href=\"https://modrinth.com\">"
-              f"<img src=\"https://shields.io{followers}-2b3137?style=flat-square\" alt=\"Modrinth Followers\" /></a>"
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  if response.status != 200:
+                      raise RuntimeError(
+                          f"Modrinth API returned HTTP {response.status}"
+                      )
+
+                  body = response.read().decode("utf-8")
+                  projects = json.loads(body)
+
+          except urllib.error.HTTPError as error:
+              raise RuntimeError(
+                  f"Modrinth API request failed with HTTP "
+                  f"{error.code}: {error.reason}"
+              ) from error
+
+          except urllib.error.URLError as error:
+              raise RuntimeError(
+                  f"Could not reach Modrinth API: {error.reason}"
+              ) from error
+
+          except json.JSONDecodeError as error:
+              raise RuntimeError(
+                  "Modrinth API returned invalid JSON"
+              ) from error
+
+          if not isinstance(projects, list):
+              raise RuntimeError(
+                  "Modrinth API response was not a project list"
+              )
+
+          downloads = sum(
+              project.get("downloads", 0)
+              for project in projects
+              if isinstance(project, dict)
           )
 
-          with open("README.md", "r", encoding="utf-8") as f:
-              content = f.read()
+          followers = sum(
+              project.get("followers", 0)
+              for project in projects
+              if isinstance(project, dict)
+          )
+
+          badges = (
+              "<a href=\"https://modrinth.com\">"
+              "<img src=\"https://img.shields.io/badge/dynamic/json"
+              "?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects"
+              "&amp;query=$sum(downloads)"
+              "&amp;label=downloads"
+              "&amp;color=2b3137"
+              "&amp;style=flat-square\" "
+              "alt=\"Modrinth Downloads\" /></a> "
+              "<a href=\"https://modrinth.com\">"
+              "<img src=\"https://img.shields.io/badge/dynamic/json"
+              "?url=https%3A%2F%2Fapi.modrinth.com%2Fv2%2Fuser%2FBatmanos1%2Fprojects"
+              "&amp;query=$sum(followers)"
+              "&amp;label=followers"
+              "&amp;color=2b3137"
+              "&amp;style=flat-square\" "
+              "alt=\"Modrinth Followers\" /></a>"
+          )
+
+          with open("README.md", "r", encoding="utf-8") as file:
+              content = file.read()
+
+          pattern = (
+              r"<!-- MODRINTH-STATS:START -->"
+              r".*?"
+              r"<!-- MODRINTH-STATS:END -->"
+          )
+
+          replacement = (
+              "<!-- MODRINTH-STATS:START -->"
+              + badges
+              + "<!-- MODRINTH-STATS:END -->"
+          )
 
           updated = re.sub(
-              r"<!-- MODRINTH-STATS:START -->.*?<!-- MODRINTH-STATS:END -->",
-              f"<!-- MODRINTH-STATS:START -->{badges}<!-- MODRINTH-STATS:END -->",
+              pattern,
+              replacement,
               content,
               flags=re.DOTALL
           )
 
-          with open("README.md", "w", encoding="utf-8") as f:
-              f.write(updated)
+          if updated == content:
+              raise RuntimeError(
+                  "README Modrinth markers were not found"
+              )
+
+          with open("README.md", "w", encoding="utf-8") as file:
+              file.write(updated)
+
+          print(
+              f"Updated Modrinth stats: "
+              f"{downloads} downloads, {followers} followers"
+          )
           '
 
       - name: Commit updated README
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@://github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add README.md
           git diff --staged --quiet || git commit -m "chore: update Modrinth stats"
           git push

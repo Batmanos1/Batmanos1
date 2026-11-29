@@ -42,7 +42,7 @@
 
 | Project | Stack | Description & Stats |
 | :--- | :--- | :--- |
-| **[WynNamic](https://github.com)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><!-- MODRINTH-STATS:START --><a href="https://modrinth.com"><img src="https://shields.io142-2b3137?style=flat-square" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com"><img src="https://shields.io3-2b3137?style=flat-square" alt="Modrinth Followers" /></a><!-- MODRINTH-STATS:END --> |
+| **[WynNamic](https://github.com)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><a href="https://modrinth.com"><img src="./badge-downloads.svg" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com"><img src="./badge-followers.svg" alt="Modrinth Followers" /></a> |
 | **[BeeBot!](https://github.com)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot code |
 
 </div>

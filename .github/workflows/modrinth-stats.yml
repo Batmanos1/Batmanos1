@@ -160,16 +160,18 @@ jobs:
           followers_axis.plot(dates, follower_history, color="#58a6ff", marker="o", linewidth=2)
           followers_axis.fill_between(dates, follower_history, color="#58a6ff", alpha=0.12)
           followers_axis.set_ylabel("Followers", color="#58a6ff", fontsize=10, fontweight="bold")
-
+          
           if len(dates) == 1:
               padding = datetime.timedelta(days=3)
               downloads_axis.set_xlim(dates[0] - padding, dates[0] + padding)
           else:
               downloads_axis.set_xlim(dates[0], dates[-1])
 
-          downloads_axis.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=6))
-          downloads_axis.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+          locator = mdates.AutoDateLocator(minticks=4, maxticks=10)
+          downloads_axis.xaxis.set_major_locator(locator)
+          downloads_axis.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
           downloads_axis.set_title("WynNamic — Modrinth Stats Over Time", color="#c9d1d9", fontsize=11, pad=10)
+
 
           plt.tight_layout()
           plt.savefig("assets/modrinth-graph.png", dpi=150, facecolor=fig.get_facecolor(), bbox_inches="tight")

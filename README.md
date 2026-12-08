@@ -27,10 +27,20 @@
 
 | Category | Technologies & Tools |
 | :--- | :--- |
-| **Languages** | `TypeScript` `JavaScript` `CSS/HTML` `C` `C++` `VHDL` |
+| **Languages** | `TypeScript` `Java` `JavaScript` `CSS/HTML` `C` `C++` `VHDL` |
 | **Backend & Runtime** | `Node.js` `MongoDB Atlas` `esbuild` `discord.js` `bdfd.js` |
 | **Engineering & CAD** | `Xilinx Vivado` `Multisim` `3D Printing` |
 | **Workflow & Modding** | `Git` `Linux` `Fabric` `Lua` |
+
+</div>
+
+---
+
+### ⟡ Language Distribution
+
+<div align="center">
+
+<img src="./assets/langs.svg" alt="Most Used Languages" />
 
 </div>
 

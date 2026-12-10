@@ -50,14 +50,16 @@ jobs:
           if not project_ids:
               raise RuntimeError("MODRINTH_PROJECTS must contain at least one project slug or ID")
 
-          total_downloads = 0
+          total_views = 0
           total_followers = 0
+          latest_versions = []
           successful_projects = 0
 
           for project_id in project_ids:
-              url = f"https://api.modrinth.com/v2/project/{project_id}"
+              project_url = f"https://api.modrinth.com/v2/project/{project_id}"
+              versions_url = f"https://api.modrinth.com/v2/project/{project_id}/version"
               try:
-                  response = requests.get(url, headers=headers, timeout=30)
+                  response = requests.get(project_url, headers=headers, timeout=30)
                   response.raise_for_status()
 
                   if not response.text.strip():
@@ -79,10 +81,39 @@ jobs:
                       print(f"Skipping {project_id}: unexpected API response", file=sys.stderr)
                       continue
 
-                  total_downloads += int(project.get("downloads") or 0)
-                  total_followers += int(project.get("followers") or 0)
+                  version_label = "N/A"
+                  versions_resp = requests.get(versions_url, headers=headers, timeout=30)
+                  if versions_resp.ok and versions_resp.text.strip():
+                      try:
+                          versions_data = versions_resp.json()
+                          if isinstance(versions_data, list) and len(versions_data) > 0:
+                              # Modrinth returns versions sorted newest-first
+                              top_version = versions_data[0]
+                              if isinstance(top_version, dict):
+                                  version_label = str(
+                                      top_version.get("version_number")
+                                      or top_version.get("name")
+                                      or "N/A"
+                                  )
+                      except requests.exceptions.JSONDecodeError:
+                          pass
+
+                  if version_label == "N/A":
+                      raw_versions = project.get("versions")
+                      if isinstance(raw_versions, list) and raw_versions:
+                          version_label = str(raw_versions[-1])
+
+                  views_val = int(project.get("views") or 0)
+                  followers_val = int(project.get("followers") or 0)
+
+                  total_views += views_val
+                  total_followers += followers_val
+                  latest_versions.append(version_label)
                   successful_projects += 1
-                  print(f"Loaded {project_id}: {project.get('downloads', 0)} downloads, {project.get('followers', 0)} followers")
+                  print(
+                      f"Loaded {project_id}: {views_val} views, "
+                      f"{followers_val} followers, version {version_label}"
+                  )
 
               except requests.RequestException as exc:
                   print(f"Skipping {project_id}: {exc}", file=sys.stderr)
@@ -90,25 +121,29 @@ jobs:
           if successful_projects == 0:
               raise RuntimeError("Could not retrieve any valid project data from the Modrinth API")
 
+          current_version_display = ", ".join(dict.fromkeys(latest_versions))
+
           def make_badge(filename, label, value):
+              value_str = str(value)
               label_width = len(label) * 6.8 + 14
-              value_width = len(str(value)) * 7.2 + 14
+              value_width = len(value_str) * 7.2 + 14
               total_width = label_width + value_width
 
-              svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{total_width:.0f}" height="20" role="img" aria-label="{label}: {value}">
-                <title>{label}: {value}</title>
+              svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{total_width:.0f}" height="20" role="img" aria-label="{label}: {value_str}">
+                <title>{label}: {value_str}</title>
                 <rect width="{label_width:.0f}" height="20" fill="#555"/>
                 <rect x="{label_width:.0f}" width="{value_width:.0f}" height="20" fill="#2b3137"/>
                 <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
                   <text x="{label_width / 2:.1f}" y="14">{label}</text>
-                  <text x="{label_width + value_width / 2:.1f}" y="14" font-weight="bold">{value}</text>
+                  <text x="{label_width + value_width / 2:.1f}" y="14" font-weight="bold">{value_str}</text>
                 </g>
               </svg>"""
               with open(filename, "w", encoding="utf-8") as file:
                   file.write(svg)
 
-          make_badge("assets/badge-downloads.svg", "Downloads", total_downloads)
+          make_badge("assets/badge-views.svg", "Views", total_views)
           make_badge("assets/badge-followers.svg", "Followers", total_followers)
+          make_badge("assets/badge-version.svg", "Version", current_version_display)
 
           now = datetime.datetime.now(datetime.timezone.utc)
           now_string = now.strftime("%Y-%m-%d %H:%M")
@@ -118,18 +153,18 @@ jobs:
           with open(csv_file, "a", newline="", encoding="utf-8") as file:
               writer = csv.writer(file)
               if not csv_exists:
-                  writer.writerow(["timestamp", "downloads", "followers"])
-              writer.writerow([now_string, total_downloads, total_followers])
+                  writer.writerow(["timestamp", "views", "followers", "version"])
+              writer.writerow([now_string, total_views, total_followers, current_version_display])
 
           dates = []
-          download_history = []
+          view_history = []
           follower_history = []
 
           with open(csv_file, "r", encoding="utf-8") as file:
               for row in csv.DictReader(file):
                   try:
                       dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
-                      download_history.append(int(row["downloads"]))
+                      view_history.append(int(row["views"]))
                       follower_history.append(int(row["followers"]))
                   except (KeyError, ValueError):
                       continue
@@ -137,7 +172,7 @@ jobs:
           if not dates:
               raise RuntimeError("The statistics CSV contains no valid rows")
 
-          fig, (downloads_axis, followers_axis) = plt.subplots(
+          fig, (views_axis, followers_axis) = plt.subplots(
               2,
               1,
               figsize=(8, 5),
@@ -146,32 +181,36 @@ jobs:
           )
           fig.patch.set_facecolor("#0d1117")
 
-          for axis in (downloads_axis, followers_axis):
+          for axis in (views_axis, followers_axis):
               axis.set_facecolor("#0d1117")
               axis.tick_params(axis="both", colors="#8b949e")
               axis.grid(color="#21262d", linestyle="--", linewidth=0.6)
               for spine in ("top", "right", "left", "bottom"):
                   axis.spines[spine].set_color("#30363d")
 
-          downloads_axis.plot(dates, download_history, color="#1bd96a", marker="o", linewidth=2)
-          downloads_axis.fill_between(dates, download_history, color="#1bd96a", alpha=0.12)
-          downloads_axis.set_ylabel("Downloads", color="#1bd96a", fontsize=10, fontweight="bold")
+          views_axis.plot(dates, view_history, color="#1bd96a", marker="o", linewidth=2)
+          views_axis.fill_between(dates, view_history, color="#1bd96a", alpha=0.12)
+          views_axis.set_ylabel("Views", color="#1bd96a", fontsize=10, fontweight="bold")
 
           followers_axis.plot(dates, follower_history, color="#58a6ff", marker="o", linewidth=2)
           followers_axis.fill_between(dates, follower_history, color="#58a6ff", alpha=0.12)
           followers_axis.set_ylabel("Followers", color="#58a6ff", fontsize=10, fontweight="bold")
-          
+
           if len(dates) == 1:
               padding = datetime.timedelta(days=3)
-              downloads_axis.set_xlim(dates[0] - padding, dates[0] + padding)
+              views_axis.set_xlim(dates[0] - padding, dates[0] + padding)
           else:
-              downloads_axis.set_xlim(dates[0], dates[-1])
+              views_axis.set_xlim(dates[0], dates[-1])
 
           locator = mdates.AutoDateLocator(minticks=4, maxticks=10)
-          downloads_axis.xaxis.set_major_locator(locator)
-          downloads_axis.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
-          downloads_axis.set_title("WynNamic — Modrinth Stats Over Time", color="#c9d1d9", fontsize=11, pad=10)
-
+          views_axis.xaxis.set_major_locator(locator)
+          views_axis.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+          views_axis.set_title(
+              f"WynNamic — Modrinth Views & Followers (v{current_version_display})",
+              color="#c9d1d9",
+              fontsize=11,
+              pad=10,
+          )
 
           plt.tight_layout()
           plt.savefig("assets/modrinth-graph.png", dpi=150, facecolor=fig.get_facecolor(), bbox_inches="tight")

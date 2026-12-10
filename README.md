@@ -54,7 +54,7 @@
 | :--- | :--- | :--- |
 | **[WynNamic](https://github.com/Batmanos1/wynnamic)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-downloads.svg" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-followers.svg" alt="Modrinth Followers" /></a> |
 | **[Mycobridge](https://github.com/Batmanos1/mycobridge)** | `Java` | MycoBridge is a guild exclusive discord-minecraft bridge mod. All rights reserved |
-| **[Sporax](https://github.com/Batmanos1/sporax) | `TypeScript` `discord.js` | Sporax is private, discord bot source code |
+| **[Sporax](https://github.com/Batmanos1/sporax)** | `TypeScript` `discord.js` | Sporax is private, discord bot source code |
 | **[BeeBot!](https://github.com/Batmanos1/beebot)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot source code |
 
 </div>

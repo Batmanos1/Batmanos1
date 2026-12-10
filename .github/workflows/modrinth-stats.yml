@@ -69,7 +69,7 @@ jobs:
 
                   try:
                       project = response.json()
-                  except requests.exceptions.JSONDecodeError as exc:
+                  except requests.exceptions.JSONDecodeError:
                       print(
                           f"Skipping {project_id}: invalid JSON "
                           f"(status {response.status_code}, content type {response.headers.get('Content-Type')}): "
@@ -168,15 +168,23 @@ jobs:
           with open(csv_file, "r", encoding="utf-8") as file:
               for row in csv.DictReader(file):
                   try:
-                      dates.append(datetime.datetime.strptime(row["timestamp"], "%Y-%m-%d %H:%M"))
-                      download_history.append(int(row["downloads"]))
-                      view_history.append(int(row["views"]))
-                      follower_history.append(int(row["followers"]))
-                  except (KeyError, ValueError):
+                      raw_ts = (row.get("timestamp") or "").strip()
+                      if not raw_ts:
+                          continue
+                      parsed_dt = datetime.datetime.strptime(raw_ts, "%Y-%m-%d %H:%M")
+                      dl_val = int(row.get("downloads") or 0)
+                      vw_val = int(row.get("views") or 0)
+                      fl_val = int(row.get("followers") or 0)
+                  except ValueError:
                       continue
 
-          if not dates:
-              raise RuntimeError("The statistics CSV contains no valid rows")
+                  dates.append(parsed_dt)
+                  download_history.append(dl_val)
+                  view_history.append(vw_val)
+                  follower_history.append(fl_val)
+
+          if not (dates and len(dates) == len(download_history) == len(view_history) == len(follower_history)):
+              raise RuntimeError("The statistics CSV contains no valid or aligned rows")
 
           fig, (downloads_axis, views_axis, followers_axis) = plt.subplots(
               3,

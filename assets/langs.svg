@@ -21,25 +21,25 @@
                         <rect x="0" y="0" width="460" height="8" fill="white" rx="5"/>
                     </mask>
                     <rect mask="url(#languages-bar)" x="0" y="0" width="0" height="8" fill="#d1d5da"/>
-                    <rect mask="url(#languages-bar)" x="0" y="0" width="120.99775216269197" height="8" fill="#3178c6"/>
-                    <rect mask="url(#languages-bar)" x="120.99775216269197" y="0" width="103.8461480242494" height="8" fill="#b07219"/>
-                    <rect mask="url(#languages-bar)" x="224.84390018694137" y="0" width="88.12892141651594" height="8" fill="#f1e05a"/>
-                    <rect mask="url(#languages-bar)" x="312.97282160345725" y="0" width="67.12329803900792" height="8" fill="#f34b7d"/>
-                    <rect mask="url(#languages-bar)" x="380.09611964246517" y="0" width="44.8730388187123" height="8" fill="#555555"/>
-                    <rect mask="url(#languages-bar)" x="424.96915846117747" y="0" width="18.796612350238785" height="8" fill="#663399"/>
-                    <rect mask="url(#languages-bar)" x="443.7657708114163" y="0" width="16.23422918858371" height="8" fill="#e34c26"/>
+                    <rect mask="url(#languages-bar)" x="0" y="0" width="145.712110333773" height="8" fill="#b07219"/>
+                    <rect mask="url(#languages-bar)" x="145.712110333773" y="0" width="106.77444023309012" height="8" fill="#3178c6"/>
+                    <rect mask="url(#languages-bar)" x="252.48655056686314" y="0" width="77.76934764822761" height="8" fill="#f1e05a"/>
+                    <rect mask="url(#languages-bar)" x="330.2558982150908" y="0" width="59.23293984071062" height="8" fill="#f34b7d"/>
+                    <rect mask="url(#languages-bar)" x="389.4888380558014" y="0" width="39.59820340284851" height="8" fill="#555555"/>
+                    <rect mask="url(#languages-bar)" x="429.0870414586499" y="0" width="16.587066504149206" height="8" fill="#663399"/>
+                    <rect mask="url(#languages-bar)" x="445.6741079627991" y="0" width="14.325892037200916" height="8" fill="#e34c26"/>
                 </svg>
                 <div class="row fill-width">
                     <section>
                         <div class="field language details">
                             <div class="field">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-                                    <path fill="#3178c6" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
+                                    <path fill="#b07219" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
-                                TypeScript
+                                Java
                             </div>
                             <small>
-                                <div>26.3%</div>
+                                <div>31.68%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -50,7 +50,7 @@
                                 JavaScript
                             </div>
                             <small>
-                                <div>19.16%</div>
+                                <div>16.91%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -61,7 +61,7 @@
                                 C
                             </div>
                             <small>
-                                <div>9.76%</div>
+                                <div>8.61%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -72,7 +72,7 @@
                                 HTML
                             </div>
                             <small>
-                                <div>3.53%</div>
+                                <div>3.11%</div>
                             </small>
                         </div>
                     </section>
@@ -80,12 +80,12 @@
                         <div class="field language details">
                             <div class="field">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-                                    <path fill="#b07219" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
+                                    <path fill="#3178c6" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
-                                Java
+                                TypeScript
                             </div>
                             <small>
-                                <div>22.58%</div>
+                                <div>23.21%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -96,7 +96,7 @@
                                 C++
                             </div>
                             <small>
-                                <div>14.59%</div>
+                                <div>12.88%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -107,7 +107,7 @@
                                 CSS
                             </div>
                             <small>
-                                <div>4.09%</div>
+                                <div>3.61%</div>
                             </small>
                         </div>
                     </section>

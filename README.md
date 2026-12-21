@@ -12,9 +12,9 @@
 
 ### ⟡ About me
 
-- 🎓 **Electronic Engineering student**, working with C, digital logic design (VHDL) and circuit analysis.
-- 🤖 **Software & bot developer**, building lightweight, memory-conscious Node.js and TypeScript apps, Discord bots and backend tools.
-- ⛏️ **Minecraft modding & community**, making Fabric mods, performance-focused modpacks and the infrastructure behind them.
+-  **Electronic Engineering student**, working with C, digital logic design (VHDL) and circuit analysis.
+-  **Software & bot developer**, building lightweight, memory-conscious Node.js and TypeScript apps, Discord bots and backend tools.
+-  **Minecraft modding & community**, making Fabric mods, performance-focused modpacks and the infrastructure behind them.
 
 ### ⟡ Projects
 

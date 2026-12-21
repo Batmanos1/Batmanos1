@@ -1,72 +1,81 @@
 <div align="center">
 
-<h1>George ⟡ Batmanos1</h1>
-
-<p><b>Electronic Engineering Student • Software & Bot Developer</b></p>
+<img src="./assets/header.svg" alt="George ⟡ Batmanos1" width="100%" />
 
 <p>
-  <img src="https://komarev.com/ghpvc/?username=Batmanos1&label=Profile+Views&color=2b3137&style=flat-square" alt="Profile views" />
-  <img src="https://img.shields.io/github/followers/Batmanos1?label=Followers&color=2b3137&style=flat-square" alt="Followers" />
+  <img src="https://komarev.com/ghpvc/?username=Batmanos1&label=Profile%20views&color=0969da&style=flat-square" alt="Profile views" />
+  <img src="https://img.shields.io/github/followers/Batmanos1?label=Followers&color=8250df&style=flat-square" alt="Followers" />
+  <a href="https://modrinth.com/modpack/wynnamic"><img src="https://img.shields.io/badge/Modrinth-WynNamic-1bd96a?style=flat-square&logo=modrinth&logoColor=white" alt="WynNamic on Modrinth" /></a>
 </p>
 
 </div>
 
----
+### ⟡ About me
 
-### ⟡ Overview
+- 🎓 **Electronic Engineering student**, working with C, digital logic design (VHDL) and circuit analysis.
+- 🤖 **Software & bot developer**, building lightweight, memory-conscious Node.js and TypeScript apps, Discord bots and backend tools.
+- ⛏️ **Minecraft modding & community**, making Fabric mods, performance-focused modpacks and the infrastructure behind them.
 
-- **Academic Focus** — Studying Electronic Engineering, focusing on C programming, digital logic design (VHDL), and circuit analysis.
-- **Software Development** — Building lightweight, memory-conscious Node.js and TypeScript applications, Discord bots, and backend tools.
-- **Community & Modding** — Curating performance-optimized Minecraft modpacks and managing community infrastructure.
+### ⟡ Projects
 
----
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🧩 <a href="https://github.com/Batmanos1/mycobridge">MycoBridge</a></h4>
+      <p>A Fabric mod that bridges a Wynncraft guild with its Discord: channels and threads in game, guild chat in Discord, custom ranks, badges and themes. Works for any guild.</p>
+      <p><code>Java</code> <code>Fabric</code> · <sub>Releases public, source private</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🖥️ <a href="https://github.com/Batmanos1/mycobridge-guild-host">MycoBridge Guild Host</a></h4>
+      <p>The desktop app and bot a guild runs for MycoBridge, with signed auto-updates and an end-to-end encrypted connection.</p>
+      <p><code>JavaScript</code> <code>Electron</code> <code>discord.js</code></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>📦 <a href="https://modrinth.com/modpack/wynnamic">WynNamic</a></h4>
+      <p>A Wynncraft modpack. We love WynNamic!</p>
+      <p>
+        <a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-downloads.svg" alt="Modrinth downloads" /></a>
+        <a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-followers.svg" alt="Modrinth followers" /></a>
+        <a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-version.svg" alt="Latest version" /></a>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h4>🍄 Sporax · 🐝 BeeBot</h4>
+      <p><b>Sporax</b> runs MycoBridge's central services and the MycoRealm Discord. <b>BeeBot</b> is a Discord bot with MongoDB.</p>
+      <p><code>JavaScript</code> <code>TypeScript</code> <code>discord.js</code> <code>MongoDB</code> · <sub>🔒 private</sub></p>
+    </td>
+  </tr>
+</table>
 
-### ⟡ Technical Stack
+### ⟡ Tech stack
 
-<div align="center">
-
-| Category | Technologies & Tools |
+| | |
 | :--- | :--- |
-| **Languages** | `TypeScript` `Java` `JavaScript` `CSS/HTML` `C` `C++` `VHDL` |
-| **Backend & Runtime** | `Node.js` `MongoDB Atlas` `esbuild` `discord.js` `bdfd.js` |
-| **Engineering & CAD** | `Xilinx Vivado` `Multisim` `3D Printing` |
-| **Workflow & Modding** | `Git` `Linux` `Fabric` `Lua` |
+| **Languages** | `TypeScript` `Java` `JavaScript` `C` `C++` `VHDL` `Lua` `HTML/CSS` |
+| **Backend** | `Node.js` `discord.js` `MongoDB Atlas` `esbuild` `bdfd.js` |
+| **Engineering & CAD** | `Xilinx Vivado` `Multisim` `3D printing` |
+| **Workflow & modding** | `Git` `Linux` `Fabric` `GitHub Actions` |
 
-</div>
-
----
-
-### ⟡ Language Distribution
+### ⟡ Stats
 
 <div align="center">
 
-<img src="./assets/langs.svg" alt="Most Used Languages" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/modrinth-graph-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/modrinth-graph-light.png" />
+  <img src="./assets/modrinth-graph-dark.png" alt="WynNamic downloads and followers on Modrinth" width="90%" />
+</picture>
 
-</div>
+<br /><br />
 
----
-
-### ⟡ Current Projects
-
-<div align="center">
-
-| Project | Stack | Description & Stats |
-| :--- | :--- | :--- |
-| **[WynNamic](https://github.com/Batmanos1/wynnamic)** | `Fabric` `Modrinth` `Java` | We Love Wynnamic!<br><a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-downloads.svg" alt="Modrinth Downloads" /></a> <a href="https://modrinth.com/modpack/wynnamic"><img src="./assets/badge-followers.svg" alt="Modrinth Followers" /></a> |
-| **[Mycobridge](https://github.com/Batmanos1/mycobridge)** | `Java` | MycoBridge is a guild exclusive discord-minecraft bridge mod. All rights reserved |
-| **[Sporax](https://github.com/Batmanos1/sporax)** | `JavaScript` `discord.js` | Sporax is private, discord bot source code |
-| **[BeeBot!](https://github.com/Batmanos1/beebot)** | `TypeScript` `discord.js` `MongoDB` | BeeBot is private, discord bot source code |
+<img src="./assets/langs.svg" alt="Most used languages" />
 
 </div>
 
 ---
 
 <div align="center">
-  <img src="./assets/modrinth-graph.png" alt="Modrinth Downloads Graph" width="85%" />
-</div>
-
----
-
-<div align="center">
-  <sub>⟡ Greek • Dev ⟡</sub>
+  <sub>⟡ Greek · Dev ⟡ · stats update every 6 hours</sub>
 </div>

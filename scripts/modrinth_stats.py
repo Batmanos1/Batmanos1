@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
+import matplotlib.ticker  # noqa: E402,F401
 import matplotlib.pyplot as plt  # noqa: E402
 import requests  # noqa: E402
 
@@ -136,11 +137,12 @@ def draw(rows, version, updated, theme_name):
         bottom.bar([d for d, _ in daily], [n for _, n in daily], width=0.7, color=t["bar"], alpha=0.85,
                    label="Downloads per day")
     bottom.set_ylabel("Per day", color=t["muted"], fontsize=9)
-    bottom.yaxis.get_major_locator().set_params(integer=True)
+    bottom.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True, nbins=4))
     twin = bottom.twinx()
     twin.step(dates, followers, where="post", color=t["follow"], linewidth=2, label="Followers")
     twin.tick_params(colors=t["follow"], labelsize=8, length=0)
-    twin.yaxis.get_major_locator().set_params(integer=True)
+    twin.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True, nbins=4))
+    twin.set_ylim(max(0, min(followers) - 1), max(followers) + 1)
     for spine in twin.spines.values():
         spine.set_visible(False)
     handles = bottom.get_legend_handles_labels()[0] + twin.get_legend_handles_labels()[0]

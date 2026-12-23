@@ -47,6 +47,21 @@
       <p><code>JavaScript</code> <code>TypeScript</code> <code>discord.js</code> <code>MongoDB</code> · <sub>🔒 private</sub></p>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h4>🌐 <a href="https://mycorealm.sporax.org">MycoRealm website</a></h4>
+      <p>The home of my Wynncraft guild <b>MycoRealm [MYCR]</b>, running on Cloudflare at the edge:</p>
+      <ul>
+        <li><b>Discord login + Minecraft linking</b>, verified with a one-time code typed in game through MycoBridge</li>
+        <li><b>Applications</b> with the applicant's Wynncraft stats posted to the guild Discord; Discord optional, with bot protection</li>
+        <li><b>Live member list</b> and <b>activity graphs</b> the site records itself every 10 minutes (members online, busiest hours, most active)</li>
+        <li><b>Guides</b> read live from Google Docs and rebuilt in the site's own style, image filters included</li>
+        <li><b>MycoBridge downloads</b> for every version, checked against the mod's Ed25519 signing key before they reach you</li>
+        <li><b>Installable app</b> for phones and desktop that always shows the latest version</li>
+      </ul>
+      <p><code>JavaScript</code> <code>Cloudflare Workers</code> <code>D1</code> <code>Web Crypto</code> <code>PWA</code> · <sub>🔒 private</sub></p>
+    </td>
+  </tr>
 </table>
 
 ### ⟡ Tech stack
@@ -55,6 +70,7 @@
 | :--- | :--- |
 | **Languages** | `TypeScript` `Java` `JavaScript` `C` `C++` `VHDL` `Lua` `HTML/CSS` |
 | **Backend** | `Node.js` `discord.js` `MongoDB Atlas` `esbuild` `bdfd.js` |
+| **Web** | `Cloudflare Workers` `Cloudflare D1` `Turnstile` `OAuth2` `Service workers / PWA` |
 | **Engineering & CAD** | `Xilinx Vivado` `Multisim` `3D printing` |
 | **Workflow & modding** | `Git` `Linux` `Fabric` `GitHub Actions` |
 
